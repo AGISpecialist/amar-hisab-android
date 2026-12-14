@@ -1,0 +1,17 @@
+# Build outputs
+build/
+*.apk
+*.idsig
+*.aab
+*.dex
+*.class
+
+# Signing material — never commit
+*.keystore
+*.jks
+keystore-password.txt
+
+# Local tooling / OS files
+.gradle/
+local.properties
+.DS_Store

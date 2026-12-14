@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>আমার হিসাব</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif;background:#f3f6f4;color:#17301f;padding-bottom:78px}
+header{background:linear-gradient(135deg,#0b6e3c,#0a4d2a);color:#fff;padding:16px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+header img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid #fff}
+header h1{margin:0;font-size:22px}header p{margin:2px 0 0;font-size:13px;opacity:.9}
+main{max-width:640px;margin:0 auto;padding:14px}
+.page{display:none}.page.active{display:block}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.big{font-size:30px;font-weight:800;color:#0b6e3c}
+.label{font-size:13px;color:#5a6b5f}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#eef7f1;border-radius:12px;padding:12px}
+.stat b{font-size:19px;display:block;margin-top:4px}
+.red{color:#b3261e!important}.green{color:#0b6e3c!important}
+h2{font-size:18px;margin:4px 0 12px}h3{font-size:15px;margin:14px 0 8px}
+label{font-size:13px;color:#44554a;display:block;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #c9d6cc;border-radius:10px;font-size:16px;background:#fff;color:#17301f}
+textarea{min-height:110px;font-size:12px}
+button.btn{width:100%;padding:13px;border:0;border-radius:11px;background:#0b6e3c;color:#fff;font-size:16px;font-weight:700;margin-top:14px;cursor:pointer}
+button.btn.secondary{background:#e3efe6;color:#0b6e3c}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #edf1ee}
+.row:last-child{border-bottom:0}
+.row .sub{font-size:12px;color:#6b7a6f;margin-top:2px}
+.amt{font-weight:700;white-space:nowrap}
+.iconbtn{border:0;background:#fdeceb;color:#b3261e;border-radius:8px;padding:6px 9px;font-size:14px;cursor:pointer}
+.iconbtn.edit{background:#e3efe6;color:#0b6e3c}
+.iconbtn.done{background:#e8f0fe;color:#1a56db}
+.dayhead{display:flex;justify-content:space-between;background:#eef7f1;border-radius:8px;padding:8px 10px;margin-top:12px;font-weight:700;font-size:14px}
+.empty{text-align:center;color:#7a8a7f;padding:22px 8px;font-size:14px}
+.settled{opacity:.55;text-decoration:line-through}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;border-top:1px solid #dde6df;z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:9px 2px 8px;font-size:11px;color:#5a6b5f;cursor:pointer}
+nav button .ic{display:block;font-size:20px;line-height:1.2}
+nav button.active{color:#0b6e3c;font-weight:800}
+.total-line{display:flex;justify-content:space-between;font-weight:800;font-size:17px;padding-top:10px;border-top:2px solid #e3efe6;margin-top:8px}
+.toast{position:fixed;bottom:92px;left:50%;transform:translateX(-50%);background:#17301f;color:#fff;padding:10px 18px;border-radius:24px;font-size:14px;display:none;z-index:9;max-width:90%;text-align:center}
+</style>
+</head>
+<body>
+<header>
+<img src="data:image/jpeg;base64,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" alt="Mohammad">
+<div><h1>আমার হিসাব</h1><p>দৈনিক খরচ, আয় ও সম্পদের হিসাব</p></div>
+</header>
+<main>
+
+<!-- HOME -->
+<section id="page-home" class="page active">
+<div class="card">
+<div class="label">আমার মোট সম্পদ (নগদ + ব্যাংক + FDR + DPS)</div>
+<div class="big" id="d-total">৳0</div>
+<div class="grid" style="margin-top:12px">
+<div class="stat"><span class="label">💵 নগদ (ক্যাশ)</span><b id="d-cash">৳0</b></div>
+<div class="stat"><span class="label">🏦 ব্যাংকে</span><b id="d-bank">৳0</b></div>
+<div class="stat"><span class="label">📄 FDR</span><b id="d-fdr">৳0</b></div>
+<div class="stat"><span class="label">📈 DPS</span><b id="d-dps">৳0</b></div>
+</div>
+</div>
+<div class="card">
+<h2 id="d-month-title">এই মাস</h2>
+<div class="grid">
+<div class="stat"><span class="label">মোট আয়</span><b class="green" id="d-income">৳0</b></div>
+<div class="stat"><span class="label">মোট খরচ</span><b class="red" id="d-expense">৳0</b></div>
+<div class="stat"><span class="label">মাসের ব্যালান্স (আয় − খরচ)</span><b id="d-balance">৳0</b></div>
+<div class="stat"><span class="label">আজকের খরচ</span><b id="d-today">৳0</b></div>
+</div>
+</div>
+<div class="card">
+<div class="grid">
+<div class="stat"><span class="label">🤝 আমি পাবো (পাওনা)</span><b class="green" id="d-recv">৳0</b></div>
+<div class="stat"><span class="label">🧾 আমি দিবো (দেনা)</span><b class="red" id="d-pay">৳0</b></div>
+</div>
+<p class="label" style="margin:12px 0 0">নিচের বোতাম দিয়ে আয়, খরচ, ব্যাংক ও পাওনা-দেনা যোগ করুন। সব তথ্য এই ফোনেই সংরক্ষিত থাকে।</p>
+</div>
+</section>
+
+<!-- INCOME -->
+<section id="page-income" class="page">
+<div class="card">
+<h2>➕ নতুন আয় যোগ করুন</h2>
+<label>তারিখ</label><input type="date" id="in-date">
+<label>আয়ের উৎস (কোথা থেকে পেলেন)</label>
+<input type="text" id="in-source" list="src-list" placeholder="যেমন: বেতন, ব্যবসা, ফ্রিল্যান্সিং">
+<datalist id="src-list"><option value="বেতন"><option value="ব্যবসা"><option value="ফ্রিল্যান্সিং"><option value="বাসা ভাড়া"><option value="জমি/ফসল"><option value="অন্যান্য"></datalist>
+<label>টাকার পরিমাণ (৳)</label><input type="number" id="in-amount" inputmode="decimal" min="0" placeholder="0">
+<label>নোট (ইচ্ছামতো)</label><input type="text" id="in-note" placeholder="">
+<button class="btn" onclick="addIncome()">আয় যোগ করুন</button>
+</div>
+<div class="card">
+<h2>মাস অনুযায়ী আয়</h2>
+<label>মাস বাছুন</label><input type="month" id="in-month" onchange="render()">
+<div id="in-by-source"></div>
+<div class="total-line"><span>মাসের মোট আয়</span><span class="green" id="in-total">৳0</span></div>
+<div id="in-list"></div>
+</div>
+</section>
+
+<!-- EXPENSE -->
+<section id="page-expense" class="page">
+<div class="card">
+<h2>➕ নতুন খরচ যোগ করুন</h2>
+<label>তারিখ</label><input type="date" id="ex-date">
+<label>খরচের ধরন</label><select id="ex-cat"></select>
+<label>টাকার পরিমাণ (৳)</label><input type="number" id="ex-amount" inputmode="decimal" min="0" placeholder="0">
+<label>নোট (ইচ্ছামতো)</label><input type="text" id="ex-note" placeholder="যেমন: চাল, ডাল, তেল">
+<button class="btn" onclick="addExpense()">খরচ যোগ করুন</button>
+</div>
+<div class="card">
+<h2>মাস অনুযায়ী খরচ</h2>
+<label>মাস বাছুন</label><input type="month" id="ex-month" onchange="render()">
+<div id="ex-by-cat"></div>
+<div class="total-line"><span>মাসের মোট খরচ</span><span class="red" id="ex-total">৳0</span></div>
+<div id="ex-list"></div>
+</div>
+</section>
+
+<!-- ASSETS -->
+<section id="page-assets" class="page">
+<div class="card">
+<h2>💵 নগদ টাকা (ক্যাশ)</h2>
+<label>আমার কাছে এখন নগদ কত টাকা আছে (৳)</label>
+<input type="number" id="cash-amount" inputmode="decimal" min="0" placeholder="0">
+<button class="btn" onclick="saveCash()">নগদ টাকা সংরক্ষণ করুন</button>
+</div>
+<div class="card">
+<h2>🏦 ব্যাংক অ্যাকাউন্ট</h2>
+<div id="bank-list"></div>
+<label>ব্যাংকের নাম</label><input type="text" id="bank-name" placeholder="যেমন: ইসলামী ব্যাংক, ডাচ-বাংলা ব্যাংক">
+<label>অ্যাকাউন্টে এখন কত টাকা আছে (৳)</label><input type="number" id="bank-balance" inputmode="decimal" min="0" placeholder="0">
+<button class="btn" onclick="addBank()">ব্যাংক অ্যাকাউন্ট যোগ করুন</button>
+<div class="total-line"><span>সব ব্যাংকে মোট</span><span id="bank-total">৳0</span></div>
+</div>
+<div class="card">
+<h2>📄 FDR</h2>
+<div id="fdr-list"></div>
+<label>ব্যাংকের নাম</label><input type="text" id="fdr-bank" placeholder="ব্যাংকের নাম">
+<label>FDR-এর পরিমাণ (৳)</label><input type="number" id="fdr-amount" inputmode="decimal" min="0" placeholder="0">
+<label>মেয়াদ শেষের তারিখ (ইচ্ছামতো)</label><input type="date" id="fdr-maturity">
+<button class="btn" onclick="addFdr()">FDR যোগ করুন</button>
+<div class="total-line"><span>FDR-এ মোট</span><span id="fdr-total">৳0</span></div>
+</div>
+<div class="card">
+<h2>📈 DPS</h2>
+<div id="dps-list"></div>
+<label>ব্যাংকের নাম</label><input type="text" id="dps-bank" placeholder="ব্যাংকের নাম">
+<label>মাসিক কিস্তি (৳)</label><input type="number" id="dps-installment" inputmode="decimal" min="0" placeholder="0">
+<label>এখন পর্যন্ত মোট জমা (৳)</label><input type="number" id="dps-total-input" inputmode="decimal" min="0" placeholder="0">
+<button class="btn" onclick="addDps()">DPS যোগ করুন</button>
+<div class="total-line"><span>DPS-এ মোট জমা</span><span id="dps-total">৳0</span></div>
+</div>
+<div class="card">
+<div class="label">সব মিলিয়ে আমার মোট সম্পদ</div>
+<div class="big" id="assets-grand">৳0</div>
+</div>
+</section>
+
+<!-- DEBTS -->
+<section id="page-debts" class="page">
+<div class="card">
+<h2>🤝 আমি পাবো (আমার পাওনা)</h2>
+<div id="recv-list"></div>
+<div class="total-line"><span>মোট পাওনা</span><span class="green" id="recv-total">৳0</span></div>
+<label>যার কাছে পাবো, তার নাম</label><input type="text" id="recv-name" placeholder="নাম">
+<label>টাকার পরিমাণ (৳)</label><input type="number" id="recv-amount" inputmode="decimal" min="0" placeholder="0">
+<label>তারিখ</label><input type="date" id="recv-date">
+<label>নোট (ইচ্ছামতো)</label><input type="text" id="recv-note">
+<button class="btn" onclick="addDebt('receivable')">পাওনা যোগ করুন</button>
+</div>
+<div class="card">
+<h2>🧾 আমি দিবো (আমার দেনা)</h2>
+<div id="pay-list"></div>
+<div class="total-line"><span>মোট দেনা</span><span class="red" id="pay-total">৳0</span></div>
+<label>যাকে দিবো, তার নাম</label><input type="text" id="pay-name" placeholder="নাম">
+<label>টাকার পরিমাণ (৳)</label><input type="number" id="pay-amount" inputmode="decimal" min="0" placeholder="0">
+<label>তারিখ</label><input type="date" id="pay-date">
+<label>নোট (ইচ্ছামতো)</label><input type="text" id="pay-note">
+<button class="btn" onclick="addDebt('payable')">দেনা যোগ করুন</button>
+</div>
+</section>
+
+<!-- BACKUP -->
+<section id="page-backup" class="page">
+<div class="card">
+<h2>💾 ব্যাকআপ</h2>
+<p class="label">সব তথ্য এই ফোনে থাকে। ফোন বদলালে বা অ্যাপ মুছে ফেললে তথ্য হারিয়ে যেতে পারে, তাই মাঝে মাঝে ব্যাকআপ নিয়ে অন্য কোথাও (যেমন WhatsApp/ইমেইলে নিজের কাছে) পাঠিয়ে রাখুন।</p>
+<button class="btn" onclick="exportData()">ব্যাকআপ তৈরি ও শেয়ার করুন</button>
+<label>ব্যাকআপের লেখা (কপি করে রাখতে পারেন)</label>
+<textarea id="backup-out" readonly placeholder="ব্যাকআপ তৈরি করলে এখানে লেখা আসবে"></textarea>
+<button class="btn secondary" onclick="copyBackup()">ব্যাকআপ কপি করুন</button>
+</div>
+<div class="card">
+<h2>📥 ব্যাকআপ ফিরিয়ে আনুন</h2>
+<p class="label">আগের ব্যাকআপের লেখা নিচে বসিয়ে বোতাম চাপুন। সতর্কতা: বর্তমান সব তথ্য বদলে যাবে।</p>
+<textarea id="backup-in" placeholder="ব্যাকআপের লেখা এখানে বসান"></textarea>
+<button class="btn" onclick="importData()">ব্যাকআপ ফিরিয়ে আনুন</button>
+</div>
+</section>
+</main>
+
+<nav>
+<button data-page="home" class="active" onclick="showPage('home')"><span class="ic">🏠</span>হোম</button>
+<button data-page="income" onclick="showPage('income')"><span class="ic">💰</span>আয়</button>
+<button data-page="expense" onclick="showPage('expense')"><span class="ic">🛒</span>খরচ</button>
+<button data-page="assets" onclick="showPage('assets')"><span class="ic">🏦</span>সম্পদ</button>
+<button data-page="debts" onclick="showPage('debts')"><span class="ic">🤝</span>পাওনা-দেনা</button>
+<button data-page="backup" onclick="showPage('backup')"><span class="ic">💾</span>ব্যাকআপ</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+var CATS=["বাজার","ঔষধ","ডাক্তার","দান-সদকা","গাড়ি ভাড়া","ফোন বিল","খাবার","বাসা ভাড়া","বিল","পোশাক","শিক্ষা","অন্যান্য"];
+var KEY="amarHisabV1";
+function blank(){return{income:[],expense:[],cash:0,banks:[],fdr:[],dps:[],receivable:[],payable:[]};}
+var db=blank();
+try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);for(var k in db){if(p[k]!==undefined)db[k]=p[k];}}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){toast("সংরক্ষণ করা যায়নি");}}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function fmt(n){n=Number(n)||0;var s=Math.abs(n).toLocaleString("en-IN",{maximumFractionDigits:2});return (n<0?"−৳":"৳")+s;}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function todayStr(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function monthStr(){return todayStr().slice(0,7);}
+function toast(msg){var t=document.getElementById("toast");t.textContent=msg;t.style.display="block";setTimeout(function(){t.style.display="none";},2400);}
+function val(id){return document.getElementById(id).value.trim();}
+function num(id){return parseFloat(document.getElementById(id).value)||0;}
+function sum(list,fn){return list.reduce(function(a,x){return a+(Number(fn(x))||0);},0);}
+function showPage(name){
+  var pages=document.querySelectorAll(".page");
+  for(var i=0;i<pages.length;i++)pages[i].classList.remove("active");
+  document.getElementById("page-"+name).classList.add("active");
+  var btns=document.querySelectorAll("nav button");
+  for(var j=0;j<btns.length;j++)btns[j].classList.toggle("active",btns[j].getAttribute("data-page")===name);
+  window.scrollTo(0,0);
+}
+function del(listName,id){
+  if(!confirm("এই তথ্যটি মুছে ফেলবেন?"))return;
+  db[listName]=db[listName].filter(function(x){return x.id!==id;});
+  save();render();toast("মুছে ফেলা হয়েছে");
+}
+function editAmount(listName,id,field,label){
+  var item=null;db[listName].forEach(function(x){if(x.id===id)item=x;});
+  if(!item)return;
+  var v=prompt(label,item[field]);
+  if(v===null)return;
+  var n=parseFloat(v);
+  if(isNaN(n)||n<0){toast("সঠিক টাকার পরিমাণ লিখুন");return;}
+  item[field]=n;save();render();toast("আপডেট হয়েছে");
+}
+function addIncome(){
+  var amount=num("in-amount"),source=val("in-source");
+  if(!source){toast("আয়ের উৎস লিখুন");return;}
+  if(amount<=0){toast("টাকার পরিমাণ লিখুন");return;}
+  db.income.push({id:uid(),date:val("in-date")||todayStr(),source:source,amount:amount,note:val("in-note")});
+  document.getElementById("in-amount").value="";document.getElementById("in-note").value="";
+  save();render();toast("আয় যোগ হয়েছে ✅");
+}
+function addExpense(){
+  var amount=num("ex-amount");
+  if(amount<=0){toast("টাকার পরিমাণ লিখুন");return;}
+  db.expense.push({id:uid(),date:val("ex-date")||todayStr(),cat:val("ex-cat"),amount:amount,note:val("ex-note")});
+  document.getElementById("ex-amount").value="";document.getElementById("ex-note").value="";
+  save();render();toast("খরচ যোগ হয়েছে ✅");
+}
+function saveCash(){
+  var n=parseFloat(document.getElementById("cash-amount").value);
+  if(isNaN(n)||n<0){toast("সঠিক টাকার পরিমাণ লিখুন");return;}
+  db.cash=n;save();render();toast("নগদ টাকা সংরক্ষণ হয়েছে ✅");
+}
+function addBank(){
+  var name=val("bank-name");if(!name){toast("ব্যাংকের নাম লিখুন");return;}
+  db.banks.push({id:uid(),name:name,balance:num("bank-balance")});
+  document.getElementById("bank-name").value="";document.getElementById("bank-balance").value="";
+  save();render();toast("ব্যাংক অ্যাকাউন্ট যোগ হয়েছে ✅");
+}
+function addFdr(){
+  var bank=val("fdr-bank");if(!bank){toast("ব্যাংকের নাম লিখুন");return;}
+  if(num("fdr-amount")<=0){toast("FDR-এর পরিমাণ লিখুন");return;}
+  db.fdr.push({id:uid(),bank:bank,amount:num("fdr-amount"),maturity:val("fdr-maturity")});
+  document.getElementById("fdr-bank").value="";document.getElementById("fdr-amount").value="";document.getElementById("fdr-maturity").value="";
+  save();render();toast("FDR যোগ হয়েছে ✅");
+}
+function addDps(){
+  var bank=val("dps-bank");if(!bank){toast("ব্যাংকের নাম লিখুন");return;}
+  db.dps.push({id:uid(),bank:bank,installment:num("dps-installment"),total:num("dps-total-input")});
+  document.getElementById("dps-bank").value="";document.getElementById("dps-installment").value="";document.getElementById("dps-total-input").value="";
+  save();render();toast("DPS যোগ হয়েছে ✅");
+}
+function addDebt(kind){
+  var pre=kind==="receivable"?"recv":"pay";
+  var name=val(pre+"-name"),amount=num(pre+"-amount");
+  if(!name){toast("নাম লিখুন");return;}
+  if(amount<=0){toast("টাকার পরিমাণ লিখুন");return;}
+  db[kind].push({id:uid(),name:name,amount:amount,date:val(pre+"-date")||todayStr(),note:val(pre+"-note"),settled:false});
+  document.getElementById(pre+"-name").value="";document.getElementById(pre+"-amount").value="";document.getElementById(pre+"-note").value="";
+  save();render();toast("যোগ হয়েছে ✅");
+}
+function toggleSettled(kind,id){
+  db[kind].forEach(function(x){if(x.id===id)x.settled=!x.settled;});
+  save();render();
+}
+function exportData(){
+  var text=JSON.stringify({app:"amar-hisab",version:1,data:db});
+  document.getElementById("backup-out").value=text;
+  if(window.Android&&Android.shareText){Android.shareText("আমার হিসাব ব্যাকআপ",text);}
+  else{copyBackup();}
+}
+function copyBackup(){
+  var ta=document.getElementById("backup-out");
+  if(!ta.value){ta.value=JSON.stringify({app:"amar-hisab",version:1,data:db});}
+  ta.select();
+  try{document.execCommand("copy");toast("ব্যাকআপ কপি হয়েছে ✅");}
+  catch(e){toast("লেখাটি নিজে কপি করে নিন");}
+}
+function importData(){
+  var text=val("backup-in");
+  if(!text){toast("ব্যাকআপের লেখা বসান");return;}
+  try{
+    var p=JSON.parse(text);
+    var d=p.data||p;
+    var fresh=blank();
+    for(var k in fresh){if(d[k]!==undefined)fresh[k]=d[k];}
+    if(!confirm("বর্তমান সব তথ্য বদলে ব্যাকআপের তথ্য বসবে। ঠিক আছে?"))return;
+    db=fresh;save();render();toast("ব্যাকআপ ফিরিয়ে আনা হয়েছে ✅");
+  }catch(e){toast("ব্যাকআপের লেখা ঠিক নেই");}
+}
+function groupTotals(list,keyFn,amtFn){
+  var map={},order=[];
+  list.forEach(function(x){var k=keyFn(x);if(!(k in map)){map[k]=0;order.push(k);}map[k]+=Number(amtFn(x))||0;});
+  return order.map(function(k){return{name:k,total:map[k]};}).sort(function(a,b){return b.total-a.total;});
+}
+function totalsHtml(groups){
+  if(!groups.length)return "";
+  return "<h3>ভাগ অনুযায়ী মোট</h3>"+groups.map(function(g){
+    return '<div class="row"><div>'+esc(g.name)+'</div><div class="amt">'+fmt(g.total)+"</div></div>";
+  }).join("");
+}
+function render(){
+  var m=monthStr();
+  var bankTotal=sum(db.banks,function(x){return x.balance;});
+  var fdrTotal=sum(db.fdr,function(x){return x.amount;});
+  var dpsTotal=sum(db.dps,function(x){return x.total;});
+  var grand=(Number(db.cash)||0)+bankTotal+fdrTotal+dpsTotal;
+  var monthIncome=db.income.filter(function(x){return (x.date||"").slice(0,7)===m;});
+  var monthExpense=db.expense.filter(function(x){return (x.date||"").slice(0,7)===m;});
+  var incTotal=sum(monthIncome,function(x){return x.amount;});
+  var expTotal=sum(monthExpense,function(x){return x.amount;});
+  var todayExp=sum(db.expense.filter(function(x){return x.date===todayStr();}),function(x){return x.amount;});
+  var recvTotal=sum(db.receivable.filter(function(x){return !x.settled;}),function(x){return x.amount;});
+  var payTotal=sum(db.payable.filter(function(x){return !x.settled;}),function(x){return x.amount;});
+  document.getElementById("d-total").textContent=fmt(grand);
+  document.getElementById("d-cash").textContent=fmt(db.cash);
+  document.getElementById("d-bank").textContent=fmt(bankTotal);
+  document.getElementById("d-fdr").textContent=fmt(fdrTotal);
+  document.getElementById("d-dps").textContent=fmt(dpsTotal);
+  document.getElementById("d-income").textContent=fmt(incTotal);
+  document.getElementById("d-expense").textContent=fmt(expTotal);
+  var bal=document.getElementById("d-balance");
+  bal.textContent=fmt(incTotal-expTotal);
+  bal.className=incTotal-expTotal<0?"red":"green";
+  document.getElementById("d-today").textContent=fmt(todayExp);
+  document.getElementById("d-recv").textContent=fmt(recvTotal);
+  document.getElementById("d-pay").textContent=fmt(payTotal);
+  document.getElementById("assets-grand").textContent=fmt(grand);
+  document.getElementById("bank-total").textContent=fmt(bankTotal);
+  document.getElementById("fdr-total").textContent=fmt(fdrTotal);
+  document.getElementById("dps-total").textContent=fmt(dpsTotal);
+  if(document.activeElement.id!=="cash-amount")document.getElementById("cash-amount").value=db.cash||"";
+  // Income page
+  var inMonth=document.getElementById("in-month").value||m;
+  var inList=db.income.filter(function(x){return (x.date||"").slice(0,7)===inMonth;})
+    .sort(function(a,b){return (b.date||"").localeCompare(a.date||"");});
+  document.getElementById("in-by-source").innerHTML=totalsHtml(groupTotals(inList,function(x){return x.source;},function(x){return x.amount;}));
+  document.getElementById("in-total").textContent=fmt(sum(inList,function(x){return x.amount;}));
+  document.getElementById("in-list").innerHTML=inList.length?inList.map(function(x){
+    return '<div class="row"><div><b>'+esc(x.source)+'</b><div class="sub">'+esc(x.date)+(x.note?" • "+esc(x.note):"")+'</div></div>'+
+    '<div class="amt green">'+fmt(x.amount)+'</div>'+
+    '<button class="iconbtn" onclick="del(\'income\',\''+x.id+'\')">🗑</button></div>';
+  }).join(""):'<div class="empty">এই মাসে এখনো কোনো আয় যোগ করা হয়নি।</div>';
+  // Expense page
+  var exMonth=document.getElementById("ex-month").value||m;
+  var exList=db.expense.filter(function(x){return (x.date||"").slice(0,7)===exMonth;})
+    .sort(function(a,b){return (b.date||"").localeCompare(a.date||"");});
+  document.getElementById("ex-by-cat").innerHTML=totalsHtml(groupTotals(exList,function(x){return x.cat;},function(x){return x.amount;}));
+  document.getElementById("ex-total").textContent=fmt(sum(exList,function(x){return x.amount;}));
+  if(!exList.length){
+    document.getElementById("ex-list").innerHTML='<div class="empty">এই মাসে এখনো কোনো খরচ যোগ করা হয়নি।</div>';
+  }else{
+    var html="",curDay=null;
+    var dayTotals={};
+    exList.forEach(function(x){dayTotals[x.date]=(dayTotals[x.date]||0)+(Number(x.amount)||0);});
+    exList.forEach(function(x){
+      if(x.date!==curDay){curDay=x.date;html+='<div class="dayhead"><span>📅 '+esc(curDay)+'</span><span>'+fmt(dayTotals[curDay])+"</span></div>";}
+      html+='<div class="row"><div><b>'+esc(x.cat)+'</b>'+(x.note?'<div class="sub">'+esc(x.note)+"</div>":"")+'</div>'+
+      '<div class="amt red">'+fmt(x.amount)+'</div>'+
+      '<button class="iconbtn" onclick="del(\'expense\',\''+x.id+'\')">🗑</button></div>';
+    });
+    document.getElementById("ex-list").innerHTML=html;
+  }
+  // Assets lists
+  document.getElementById("bank-list").innerHTML=db.banks.length?db.banks.map(function(x){
+    return '<div class="row"><div><b>'+esc(x.name)+'</b></div><div class="amt">'+fmt(x.balance)+'</div>'+
+    '<button class="iconbtn edit" onclick="editAmount(\'banks\',\''+x.id+'\',\'balance\',\'নতুন ব্যালান্স (৳)\')">✎</button>'+
+    '<button class="iconbtn" onclick="del(\'banks\',\''+x.id+'\')">🗑</button></div>';
+  }).join(""):'<div class="empty">এখনো কোনো ব্যাংক অ্যাকাউন্ট যোগ করা হয়নি।</div>';
+  document.getElementById("fdr-list").innerHTML=db.fdr.length?db.fdr.map(function(x){
+    return '<div class="row"><div><b>'+esc(x.bank)+'</b>'+(x.maturity?'<div class="sub">মেয়াদ শেষ: '+esc(x.maturity)+"</div>":"")+'</div><div class="amt">'+fmt(x.amount)+'</div>'+
+    '<button class="iconbtn edit" onclick="editAmount(\'fdr\',\''+x.id+'\',\'amount\',\'নতুন পরিমাণ (৳)\')">✎</button>'+
+    '<button class="iconbtn" onclick="del(\'fdr\',\''+x.id+'\')">🗑</button></div>';
+  }).join(""):'<div class="empty">এখনো কোনো FDR যোগ করা হয়নি।</div>';
+  document.getElementById("dps-list").innerHTML=db.dps.length?db.dps.map(function(x){
+    return '<div class="row"><div><b>'+esc(x.bank)+'</b><div class="sub">মাসিক কিস্তি: '+fmt(x.installment)+'</div></div><div class="amt">'+fmt(x.total)+'</div>'+
+    '<button class="iconbtn edit" onclick="editAmount(\'dps\',\''+x.id+'\',\'total\',\'মোট জমা (৳)\')">✎</button>'+
+    '<button class="iconbtn" onclick="del(\'dps\',\''+x.id+'\')">🗑</button></div>';
+  }).join(""):'<div class="empty">এখনো কোনো DPS যোগ করা হয়নি।</div>';
+  // Debts
+  function debtHtml(kind){
+    var list=db[kind].slice().sort(function(a,b){return (a.settled?1:0)-(b.settled?1:0);});
+    if(!list.length)return '<div class="empty">এখানে এখনো কিছু যোগ করা হয়নি।</div>';
+    return list.map(function(x){
+      return '<div class="row'+(x.settled?" settled":"")+'"><div><b>'+esc(x.name)+'</b><div class="sub">'+esc(x.date||"")+(x.note?" • "+esc(x.note):"")+(x.settled?" • পরিশোধ হয়েছে":"")+'</div></div>'+
+      '<div class="amt">'+fmt(x.amount)+'</div>'+
+      '<button class="iconbtn done" onclick="toggleSettled(\''+kind+'\',\''+x.id+'\')">'+(x.settled?"↩":"✔")+'</button>'+
+      '<button class="iconbtn" onclick="del(\''+kind+'\',\''+x.id+'\')">🗑</button></div>';
+    }).join("");
+  }
+  document.getElementById("recv-list").innerHTML=debtHtml("receivable");
+  document.getElementById("pay-list").innerHTML=debtHtml("payable");
+  document.getElementById("recv-total").textContent=fmt(recvTotal);
+  document.getElementById("pay-total").textContent=fmt(payTotal);
+}
+// init
+var catSel=document.getElementById("ex-cat");
+CATS.forEach(function(c){var o=document.createElement("option");o.value=c;o.textContent=c;catSel.appendChild(o);});
+["in-date","ex-date","recv-date","pay-date"].forEach(function(id){document.getElementById(id).value=todayStr();});
+document.getElementById("in-month").value=monthStr();
+document.getElementById("ex-month").value=monthStr();
+render();
+</script>
+</body>
+</html>
